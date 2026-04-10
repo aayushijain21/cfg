@@ -1,0 +1,62 @@
+# Lark grammar for ClickHouse SELECT queries against the train_clean view.
+# MVP scope: aggregates, simple WHERE with AND, basic date functions,
+# GROUP BY, ORDER BY, LIMIT. No subqueries, JOINs, DDL, or DML.
+
+CLICKHOUSE_SQL_GRAMMAR = r"""
+start: select_stmt
+
+select_stmt: "SELECT" ws select_list ws "FROM" ws "train_clean" (ws where_clause)? (ws groupby_clause)? (ws orderby_clause)? (ws limit_clause)?
+
+// --- SELECT list ---
+select_list: select_expr ("," ws select_expr)*
+select_expr: agg_expr ws "AS" ws identifier
+           | agg_expr
+           | column_ref ws "AS" ws identifier
+           | column_ref
+           | star
+
+star: "*"
+
+// --- Aggregates ---
+agg_expr: agg_func "(" ws agg_arg ws ")"
+agg_func: "sum" | "count" | "avg" | "min" | "max"
+agg_arg: star | column_ref
+
+// --- WHERE ---
+where_clause: "WHERE" ws condition (ws "AND" ws condition)*
+
+condition: column_ref ws comparison_op ws value
+         | column_ref ws comparison_op ws date_expr
+
+comparison_op: "=" | "!=" | "<>" | "<" | "<=" | ">" | ">="
+
+value: number | string_literal
+
+// --- Date expressions ---
+date_expr: "now()"
+         | "today()"
+         | "subtractHours(now()," ws number ws ")"
+         | "subtractDays(now()," ws number ws ")"
+
+// --- GROUP BY ---
+groupby_clause: "GROUP BY" ws groupby_list
+groupby_list: column_ref ("," ws column_ref)*
+
+// --- ORDER BY ---
+orderby_clause: "ORDER BY" ws orderby_list
+orderby_list: orderby_expr ("," ws orderby_expr)*
+orderby_expr: column_ref (ws direction)?
+direction: "ASC" | "DESC"
+
+// --- LIMIT ---
+limit_clause: "LIMIT" ws number
+
+// --- Primitives ---
+column_ref: IDENTIFIER
+identifier: IDENTIFIER
+IDENTIFIER: /[a-zA-Z_][a-zA-Z0-9_]*/
+number: /[0-9]+(\.[0-9]+)?/
+string_literal: "'" /[^']*/ "'"
+
+ws: /[ \t\n\r]*/
+"""
