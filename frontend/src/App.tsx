@@ -42,7 +42,7 @@ function LoadingDots({ label }: { label: string }) {
 }
 
 export default function App() {
-  const { runQuery, loadingPhase, loading, error, result } = useQuery();
+  const { runQuery, retry, loadingPhase, loading, error, result } = useQuery();
 
   const isSingleValue =
     result !== null && result.row_count === 1 && result.columns.length === 1;
@@ -138,7 +138,7 @@ export default function App() {
           />
         )}
 
-        {error && <div style={{ marginTop: 12 }}><ErrorBanner message={error} /></div>}
+        {error && <div style={{ marginTop: 12 }}><ErrorBanner message={error} onRetry={retry} /></div>}
 
         {/* Empty state */}
         {!loading && !error && !result && (

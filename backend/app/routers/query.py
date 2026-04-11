@@ -29,7 +29,10 @@ async def run_query(request: QueryRequest):
     except AssertionError as e:
         raise HTTPException(status_code=400, detail=f"Query validation failed: {e}")
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"ClickHouse error: {e}")
+        msg = str(e)
+        if "timeout" in msg.lower() or "timed out" in msg.lower():
+            raise HTTPException(status_code=504, detail=f"Query timed out: {msg}")
+        raise HTTPException(status_code=400, detail=f"ClickHouse error: {msg}")
 
     return QueryResponse(
         generated_sql=sql,
