@@ -34,6 +34,7 @@ The view has these columns:
 Rules:
 - Always use FROM train_clean
 - Use ClickHouse date functions for time filters: subtractHours(now(), N), subtractDays(now(), N)
+- When using GROUP BY, always include ORDER BY on the aggregated metric DESC unless the user explicitly asks for a different order
 - Output ONLY the SQL statement, nothing else."""
 
 

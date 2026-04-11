@@ -1,6 +1,9 @@
+import logging
 import time
 
 from fastapi import APIRouter, HTTPException
+
+logger = logging.getLogger(__name__)
 
 from app.models.schemas import QueryRequest, QueryResponse
 from app.services.clickhouse import execute_query
@@ -15,6 +18,7 @@ async def run_query(request: QueryRequest):
     try:
         sql = await generate_sql(request.natural_language)
     except Exception as e:
+        logger.exception("LLM error for query %r", request.natural_language)
         raise HTTPException(status_code=502, detail=f"LLM error: {e}")
 
     # Step 2: Execute against ClickHouse

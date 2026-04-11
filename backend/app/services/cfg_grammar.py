@@ -60,13 +60,8 @@ direction: "ASC" | "DESC"
 limit_clause: "LIMIT" ws number
 
 // --- Primitives ---
-column_ref: 
-    "sales"
-  | "region"
-  | "category"
-  | "sub_category"
-  | "order_date"
-  | "segment"
+column_ref: COLUMN_NAME
+COLUMN_NAME: "sales" | "region" | "category" | "sub_category" | "order_date" | "segment" | "ship_mode" | "city" | "state" | "country" | "product_name" | "ship_date" | "postal_code" | "row_id" | "order_id" | "customer_id" | "product_id"
 identifier: IDENTIFIER
 IDENTIFIER: /[a-zA-Z_][a-zA-Z0-9_]*/
 number: /[0-9]+(\.[0-9]+)?/
