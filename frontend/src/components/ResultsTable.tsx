@@ -29,15 +29,6 @@ function formatCell(col: string, val: string | number | null): string {
   return String(val);
 }
 
-function isNumericCol(col: string, rows: (string | number | null)[][]): boolean {
-  if (SKIP_SUMMARY_COLS.test(col)) return false;
-  return rows.some((row) => {
-    const colIdx = -1; // resolved at call site
-    void colIdx;
-    return false;
-  });
-}
-
 function colIsNumeric(colIdx: number, rows: (string | number | null)[][]): boolean {
   const col = rows.find((r) => r[colIdx] !== null)?.[colIdx];
   if (col === null || col === undefined) return false;
