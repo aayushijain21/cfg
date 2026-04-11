@@ -3,15 +3,20 @@ import type { QueryRequest, QueryResponse } from "../types/api";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 
+export type LoadingPhase = "idle" | "generating" | "running";
+
 export function useQuery() {
-  const [loading, setLoading] = useState(false);
+  const [loadingPhase, setLoadingPhase] = useState<LoadingPhase>("idle");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<QueryResponse | null>(null);
 
   const runQuery = async (request: QueryRequest) => {
-    setLoading(true);
+    setLoadingPhase("generating");
     setError(null);
     setResult(null);
+
+    // Flip to "running" after a short delay to reflect that SQL has been generated
+    const phaseTimer = setTimeout(() => setLoadingPhase("running"), 2000);
 
     try {
       const res = await fetch(`${API_BASE}/api/query`, {
@@ -30,9 +35,10 @@ export function useQuery() {
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Request failed");
     } finally {
-      setLoading(false);
+      clearTimeout(phaseTimer);
+      setLoadingPhase("idle");
     }
   };
 
-  return { runQuery, loading, error, result };
+  return { runQuery, loadingPhase, loading: loadingPhase !== "idle", error, result };
 }

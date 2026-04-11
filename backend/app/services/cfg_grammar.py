@@ -1,6 +1,4 @@
 # Lark grammar for ClickHouse SELECT queries against the train_clean view.
-# MVP scope: aggregates, simple WHERE with AND, basic date functions,
-# GROUP BY, ORDER BY, LIMIT. No subqueries, JOINs, DDL, or DML.
 
 CLICKHOUSE_SQL_GRAMMAR = r"""
 start: select_stmt
@@ -25,34 +23,50 @@ agg_arg: star | column_ref
 // --- WHERE ---
 where_clause: "WHERE" ws condition (ws "AND" ws condition)*
 
-condition: column_ref ws comparison_op ws value
+condition: date_extract_expr ws comparison_op ws number
+         | column_ref ws comparison_op ws value
          | column_ref ws comparison_op ws date_expr
 
 comparison_op: "=" | "!=" | "<>" | "<" | "<=" | ">" | ">="
 
 value: number | string_literal
 
-// --- Date expressions ---
+// --- Date extraction functions (usable in WHERE) ---
+date_extract_expr: "toMonth(" ws column_ref ws ")"
+                 | "toYear(" ws column_ref ws ")"
+                 | "toDayOfMonth(" ws column_ref ws ")"
+                 | "toQuarter(" ws column_ref ws ")"
+
+// --- Date range expressions (usable in WHERE) ---
 date_expr: "now()"
          | "today()"
          | "subtractHours(now()," ws number ws ")"
          | "subtractDays(now()," ws number ws ")"
+         | "subtractMonths(now()," ws number ws ")"
+         | "subtractYears(now()," ws number ws ")"
 
 // --- GROUP BY ---
 groupby_clause: "GROUP BY" ws groupby_list
-groupby_list: column_ref ("," ws column_ref)*
+groupby_list: groupby_expr ("," ws groupby_expr)*
+groupby_expr: date_extract_expr | column_ref
 
 // --- ORDER BY ---
 orderby_clause: "ORDER BY" ws orderby_list
 orderby_list: orderby_expr ("," ws orderby_expr)*
-orderby_expr: column_ref (ws direction)?
+orderby_expr: (agg_expr | column_ref) (ws direction)?
 direction: "ASC" | "DESC"
 
 // --- LIMIT ---
 limit_clause: "LIMIT" ws number
 
 // --- Primitives ---
-column_ref: IDENTIFIER
+column_ref: 
+    "sales"
+  | "region"
+  | "category"
+  | "sub_category"
+  | "order_date"
+  | "segment"
 identifier: IDENTIFIER
 IDENTIFIER: /[a-zA-Z_][a-zA-Z0-9_]*/
 number: /[0-9]+(\.[0-9]+)?/
